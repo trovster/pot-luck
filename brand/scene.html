@@ -31,7 +31,7 @@
     ${reds.map(p => ball(...p, R, RED)).join('')}${yellows.map(p => ball(...p, R, YELLOW)).join('')}
     <circle cx="${aim[0]}" cy="${aim[1]}" r="${R + 13}" fill="none" stroke="#ffd35a" stroke-width="8"/>
     <ellipse cx="2000" cy="752" rx="46" ry="42" fill="#000" opacity="0.4" filter="url(#blur)"/>${black(1985, 735, R + 9, { look: [-1, 0.6] })}
-    ${ball(...cue, R, '#fff8ea')}
+    ${ball(...cue, R, '#fff8ea')}<g stroke="#2b2621" stroke-width="3">${eyes(cue[0], cue[1] - R * 0.2, R * 0.4, { look: [0.7, -0.7] })}</g>
     <g transform="translate(${cue}) rotate(${angle})">
       <rect x="-1000" y="6" width="930" height="24" rx="12" fill="#000" opacity="0.4" filter="url(#blur)"/>
       <path d="M-1000-19L-76-9V9L-1000 19Z" fill="#e0b069"/><path d="M-1000-19L-76-9V-3L-1000-6Z" fill="#fff" opacity="0.35"/><path d="M-1000-19L-520-14V14L-1000 19Z" fill="#4a1518"/><path d="M-520-14l-60 13 60 15z" fill="#e0b069"/>

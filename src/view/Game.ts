@@ -7,7 +7,7 @@ import { PLAYERS, readCloth, readCrazy, readKind, readMuted, readWho, saveCloth,
 import type { Who } from '../Storage.ts'
 import { EXCUSES, again, remark, toldBack } from '../lines.ts'
 import type { When } from '../lines.ts'
-import { CLOTHS, colorOf } from '../sim/Cloths.ts'
+import { CLOTHS, WHITE, colorOf } from '../sim/Cloths.ts'
 import type { Cloth } from '../sim/Cloths.ts'
 import { follow, settled, understand } from '../sim/Duel.ts'
 import type { Message, Settled, Start } from '../sim/Duel.ts'
@@ -209,7 +209,7 @@ export class Game {
   /** Most of them have gone already. */
   private thin(few: number) {
     const { frame, table } = this
-    frame.opening = this.breaking = false; frame.hand = undefined; frame.mine = 'red'
+    frame.opening = this.breaking = false; frame.hand = undefined; if (frame.kind === 'uk') frame.mine = 'red'
     for (const b of table.balls) { const n = b.id === BLACK && frame.kind === 'uk' ? 0 : b.id > 8 ? b.id - 8 : b.id; if (b.id && n > few) b.on = false; else if (b.id) { b.x = Math.sin(b.id) * 0.36; b.y = Math.cos(b.id * 3) * 0.8 } }
     this.startTurn()
   }
@@ -225,7 +225,6 @@ export class Game {
   private get level(): Level { return this.who === 'friend' || this.who === 'nobody' ? 'medium' : this.who }
   /** Whether this side is somebody holding this device. */
   private yours(side: Side) { return side === this.me || this.foe === 'friend' }
-  private get names() { return this.foe === 'friend' ? ['Home', 'Away'] : this.me ? ['Them', 'You'] : ['You', 'Them'] }
 
   private begin() { const few = Number(this.options.get('balls')); this.foe = this.who; this.me = 0; this.kickOff({ first: this.games % 2 ? 1 : 0, practice: this.who === 'nobody' }); if (few > 0) this.thin(few) }
   private kickOff(how: Parameters<Game['play']>[0]) {
@@ -350,7 +349,7 @@ export class Game {
     } else if (opening) this.say('break')
     else if (!frame.practice || sometimes) this.say(this.close < 0.095 ? 'rattle' : 'miss')
   }
-  private tellColour(turn: Side, colour: string) { const { names } = this, mine = this.yours(turn); this.speak(mine ? this.foe === 'friend' ? `${names[turn]} is on ${colour}s.` : `You’re on ${colour}s.` : `They’re on ${colour}s. You’re not.`) }
+  private tellColour(turn: Side, colour: string) { this.speak(this.yours(turn) ? `You’re on ${colour}s.` : `They’re on ${colour}s. You’re not.`) }
 
   private say(when: When) { const text = remark(when); if (EXCUSES.includes(when)) this.excuse = text; this.speak(text) }
   private speak(text: string) { const { ui } = this; ui.remark.textContent = text; ui.remark.toggleAttribute('data-show', true); this.saying = 2.4; ui.status.textContent = text }
@@ -361,9 +360,10 @@ export class Game {
     const { ui, frame, table, me } = this, { kind } = frame, { balls } = table, gone = (id: number) => !balls.find(b => b.id === id)!.on
     const place = (id: number, filled: boolean, next = false) => { const i = document.createElement('i'); if (filled) i.style.setProperty('--ball', colorOf(kind, id)); i.className = `${filled ? 'full' : ''} ${next ? 'next' : ''} ${kind === 'nine' ? 'number' : ''}`; if (kind === 'nine') { i.style.setProperty('--ball', colorOf(kind, id)); i.textContent = String(id); i.classList.toggle('gone', gone(id)); i.classList.add('full') } return i }
     const side = (s: Side) => {
-      const el = document.createElement('p'), name = document.createElement('b'), extra = frame.turn === s && frame.shots > 1
-      el.className = `side ${s === me ? 'you' : 'them'} ${frame.turn === s && this.phase !== 'over' ? 'turn' : ''}`; name.textContent = this.names[s]! + (extra ? ` ×${frame.shots}` : ''); el.append(name)
+      const el = document.createElement('p'), name = document.createElement('b'), turn = frame.turn === s && this.phase !== 'over', friend = this.foe === 'friend', extra = frame.turn === s && frame.shots > 1 ? `×${frame.shots}` : ''
+      el.className = `side ${s === me ? 'you' : 'them'} ${turn ? 'turn' : ''}`; name.textContent = friend ? extra : `${s === me ? 'You' : 'Them'} ${extra}`; el.append(name)
       if (kind === 'uk') { const colour = frame.colour(s), ids = colour === 'red' ? [1, 2, 3, 4, 5, 6, 7] : [9, 10, 11, 12, 13, 14, 15], potted = colour ? ids.filter(gone).length : 0, row = document.createElement('span'); row.append(...ids.map((id, i) => place(id, i < potted))); if (colour) row.style.setProperty('--mine', colorOf(kind, ids[0]!)); el.append(row) }
+      else if (friend) { const i = document.createElement('i'); if (turn) { i.className = 'full'; i.style.setProperty('--ball', WHITE) } el.append(i) } // the white is by whoever's turn it is
       return el
     }
     const middle = document.createElement('p'); middle.className = 'middle'
@@ -374,9 +374,9 @@ export class Game {
   }
 
   private finish() {
-    const { ui, frame, foe, me, names, excuse, shot } = this, won = frame.winner === me, friend = foe === 'friend'
+    const { ui, frame, foe, me, excuse, shot } = this, won = frame.winner === me, friend = foe === 'friend'
     if (frame.practice) { ui.end.textContent = 'All gone.'; ui.verdict.textContent = remark('practice') }
-    else if (friend) { ui.end.textContent = `${names[frame.winner!]} won.`; ui.verdict.textContent = remark('friends') }
+    else if (friend) { const colour = frame.colour(frame.winner!); ui.end.textContent = colour ? `${colour === 'red' ? 'Reds' : 'Yellows'} won.` : 'That’s the frame.'; ui.verdict.textContent = remark('friends') }
     else { ui.end.textContent = won ? 'You won.' : 'You lost.'; ui.verdict.textContent = won ? remark('won') : frame.kind === 'uk' && shot.potted.includes(BLACK) && frame.turn === me ? remark('early') : toldBack(excuse) || 'They never even gave you a go.' }
     ui.again.firstElementChild!.textContent = again(this.games); ui.home.firstElementChild!.textContent = foe === 'link' ? 'Leave' : 'Change things'
     this.hush(); this.show('results'); if (won || friend) this.sound?.win(); else this.sound?.lose()
@@ -394,7 +394,7 @@ export class Game {
 
     const white = this.table.balls[0]!, key = this.table.balls.find(b => b.id === this.key)!, moving = this.table.moving
     const seen = this.aids()
-    balls.update(this.table.balls, moving ? this.owed : 0, dt, { look: white.on ? white : { x: 0, y: 0 }, worried: seen === key.id && !this.frame.legal(this.table.balls).includes(key.id) || seen === key.id && this.phase === 'aim' && this.power > 0, shut: this.breaking && this.phase === 'roll' && this.since < 1.1, turned: stage.turned })
+    balls.update(this.table.balls, moving ? this.owed : 0, dt, { angle: this.angle, look: white.on ? white : { x: 0, y: 0 }, worried: seen === key.id && !this.frame.legal(this.table.balls).includes(key.id) || seen === key.id && this.phase === 'aim' && this.power > 0, shut: this.breaking && this.phase === 'roll' && this.since < 1.1, turned: stage.turned })
     if (white.on && moving && dt) this.effects.streak(white.x, white.y, Math.hypot(white.vx, white.vy) * 0.7, '#fffaf0', this.calm.matches); else if (!moving) this.effects.cut()
 
     if (this.saying && (this.saying -= dt) <= 0) this.hush()

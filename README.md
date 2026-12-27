@@ -1,4 +1,4 @@
-![Pot Luck: a green pool table from above, with a cue lined up on a red ball and a black that has googly eyes](public/assets/img/og-image.jpg)
+![Pot Luck: a green pool table from above, with a cue lined up on a red ball, and a white and a black that have googly eyes](public/assets/img/og-image.jpg)
 
 # Pot Luck
 
