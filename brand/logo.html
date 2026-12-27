@@ -1,0 +1,9 @@
+<!doctype html>
+<!-- The logo, 1200 × 720. The o in Pot is the black. scripts/artwork.mjs takes its picture. -->
+<meta charset="utf-8" />
+<body></body>
+<script src="draw.js"></script>
+<script>
+  const o = { width: 208, edge: '<circle cy="-80" r="100"/>', draw: black(0, -80, 104, { look: [0.9, 0.6] }) }
+  logo({ fill: '#0f6b45', stitch: '#0f6b45', tag: 'Cue the excuses.', tagWidth: 560, lines: [{ y: 290, size: 320, parts: ['P', o, 't'] }, { y: 545, size: 290, parts: ['Luck'] }] })
+</script>

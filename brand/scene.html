@@ -1,0 +1,40 @@
+<!doctype html>
+<!-- The table from above, UK balls on championship green: scene.html is the artwork, scene.html?card the social card. A picture until the game can pose for its own. -->
+<meta charset="utf-8" />
+<body></body>
+<script src="draw.js"></script>
+<script>
+  const X = [190, 2210], Y = [150, 1050], R = 41, RED = '#d3202c', YELLOW = '#f6c11f'
+  const pockets = [[X[0] - 4, Y[0] - 4], [1200, Y[0] - 26], [X[1] + 4, Y[0] - 4], [X[0] - 4, Y[1] + 4], [1200, Y[1] + 26], [X[1] + 4, Y[1] + 4]]
+  // The cushions stop short of each pocket, at an angle.
+  const cushion = (x1, x2, y, s) => `<path d="M${x1 + 74} ${y}L${x1 + 108} ${y + s * 44}H${x2 - 88}L${x2 - 60} ${y}Z" />`
+  const cushions = [[X[0], 1200, Y[0], 1], [1200 - 14, X[1] + 14, Y[0], 1], [X[0], 1200, Y[1], -1], [1200 - 14, X[1] + 14, Y[1], -1]].map(a => cushion(...a)).join('')
+    + [[X[0], 1], [X[1], -1]].map(([x, s]) => `<path d="M${x} ${Y[0] + 74}L${x + s * 44} ${Y[0] + 108}V${Y[1] - 108}L${x} ${Y[1] - 74}Z" />`).join('')
+  const reds = [[1760, 300], [2010, 560], [700, 385], [1640, 965], [1930, 880]], yellows = [[1650, 215], [2080, 330], [330, 300], [830, 975], [1840, 610]]
+  // A real shot: the red into the middle pocket, and where the white has to be to send it there.
+  const towards = ([x1, y1], [x2, y2]) => { const d = Math.hypot(x2 - x1, y2 - y1); return [(x2 - x1) / d, (y2 - y1) / d] }
+  const cue = [470, 850], aim = reds[2], u = towards(aim, [1200, 150]), ghost = [aim[0] - u[0] * R * 2, aim[1] - u[1] * R * 2], angle = Math.atan2(ghost[1] - cue[1], ghost[0] - cue[0]) * 180 / Math.PI
+  scene(`
+    <rect width="2400" height="1200" fill="#1d1110"/>
+    ${cover('<rect x="58" y="22" width="2284" height="1156" rx="86"/>', '#8a4a22', 'wood')}
+    <rect x="58" y="22" width="2284" height="1156" rx="86" fill="none" stroke="#3b1a09" stroke-width="10"/><rect x="72" y="36" width="2256" height="1128" rx="74" fill="none" stroke="#fff" stroke-opacity="0.2" stroke-width="5"/>
+    ${[0, 1].map(i => [1, 2, 3, 5, 6, 7].map(n => `<circle cx="${X[0] + (X[1] - X[0]) * n / 8}" cy="${i ? 1122 : 78}" r="9" fill="#fff3dc"/>`).join('')).join('')}
+    ${cover(`<rect x="${X[0]}" y="${Y[0]}" width="${X[1] - X[0]}" height="${Y[1] - Y[0]}"/>`, '#16895d', 'felt')}
+    <rect x="${X[0]}" y="${Y[0]}" width="${X[1] - X[0]}" height="${Y[1] - Y[0]}" fill="url(#lamp)"/>
+    <g fill="none" stroke="#fff3dc" stroke-opacity="0.6" stroke-width="5"><path d="M660 ${Y[0] + 44}V${Y[1] - 44}M660 430A170 170 0 0 0 660 770"/></g><circle cx="1740" cy="600" r="7" fill="#fff3dc" opacity="0.7"/>
+    <g filter="url(#blur)" opacity="0.45" transform="translate(12 20)">${cushions}</g>
+    <g fill="#0f6a47" stroke="#0a4a32" stroke-width="4" stroke-linejoin="round">${cushions}</g><g fill="url(#felt)" style="mix-blend-mode:multiply" opacity="0.7">${cushions}</g>
+    ${pockets.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="76" fill="url(#gold)"/><circle cx="${x}" cy="${y}" r="66" fill="#0b0808"/><circle cx="${x + 5}" cy="${y + 9}" r="54" fill="#000"/>`).join('')}
+    <path d="M${cue}L${ghost}" stroke="#fff" stroke-width="6" stroke-dasharray="4 20" stroke-linecap="round" opacity="0.9"/>
+    <circle cx="${ghost[0]}" cy="${ghost[1]}" r="${R}" fill="none" stroke="#fff" stroke-width="6" opacity="0.9"/>
+    <path d="M${aim[0] + u[0] * 62} ${aim[1] + u[1] * 62}L1130 ${aim[1] + u[1] * (1130 - aim[0]) / u[0]}" stroke="#ffd35a" stroke-width="7" stroke-dasharray="4 20" stroke-linecap="round"/>
+    ${reds.map(p => ball(...p, R, RED)).join('')}${yellows.map(p => ball(...p, R, YELLOW)).join('')}
+    <circle cx="${aim[0]}" cy="${aim[1]}" r="${R + 13}" fill="none" stroke="#ffd35a" stroke-width="8"/>
+    <ellipse cx="2000" cy="752" rx="46" ry="42" fill="#000" opacity="0.4" filter="url(#blur)"/>${black(1985, 735, R + 9, { look: [-1, 0.6] })}
+    ${ball(...cue, R, '#fff8ea')}
+    <g transform="translate(${cue}) rotate(${angle})">
+      <rect x="-1000" y="6" width="930" height="24" rx="12" fill="#000" opacity="0.4" filter="url(#blur)"/>
+      <path d="M-1000-19L-76-9V9L-1000 19Z" fill="#e0b069"/><path d="M-1000-19L-76-9V-3L-1000-6Z" fill="#fff" opacity="0.35"/><path d="M-1000-19L-520-14V14L-1000 19Z" fill="#4a1518"/><path d="M-520-14l-60 13 60 15z" fill="#e0b069"/>
+      <rect x="-92" y="-9.500" width="18" height="19" fill="#fff8ea"/><rect x="-75" y="-9" width="9" height="18" rx="3" fill="#3a7fc4"/>
+    </g>`, { defs: `<radialGradient id="lamp" gradientUnits="userSpaceOnUse" cx="1200" cy="560" r="1150"><stop offset="0" stop-color="#fffbe0" stop-opacity="0.28"/><stop offset="0.55" stop-color="#fffbe0" stop-opacity="0"/><stop offset="1" stop-color="#00130b" stop-opacity="0.5"/></radialGradient>` })
+</script>
