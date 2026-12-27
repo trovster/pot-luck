@@ -8,7 +8,7 @@
 <br>
 [Find out more](https://games.trovster.com/pot-luck/)
 
-A top-down game of pub pool. Pull back the cue, aim, and pot the reds and yellows or play American 9-ball. One of the games at the Dog & Duffer, a local English pub: everyone’s welcome, nobody’s good.
+A top-down game of pub pool. Pull back the cue, aim, and pot the reds and yellows or play American 9-ball. One of the games at the Dog & Duffer, a local English pub: nobody’s any good.
 
 **It isn’t built yet.** The project is set up, with its artwork, and opens on its logo.
 
