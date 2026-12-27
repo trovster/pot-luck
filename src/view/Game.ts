@@ -403,7 +403,6 @@ export class Game {
     ui.hint.toggleAttribute('disabled', !this.mine)
     const touch = this.app.classList.contains('touch'), help = !this.mine || this.since < 1.3 && !frame.hand ? '' : frame.hand && !frame.opening && this.since < 6 ? frame.hand === 'line' ? 'Drag the white, behind the line' : 'Drag the white anywhere' : this.helped ? '' : touch ? 'Drag to aim. Pull down the meter to shoot' : 'Point to aim. Hold, pull back and let go'
     ui.help.toggleAttribute('data-show', !!help && !this.saying); if (help && ui.help.textContent !== help) ui.help.textContent = help
-    this.sound?.room(state === 'paused' ? 0 : state === 'playing' ? this.phase === 'aim' ? 0.6 : 0.9 : 0.5)
 
     if (this.phase === 'over' && state === 'playing' && this.since > 1.2) this.finish()
     this.fit(dt); stage.render()
