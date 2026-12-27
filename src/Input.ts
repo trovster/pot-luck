@@ -23,7 +23,8 @@ export class Input {
       const mouse = e.pointerType === 'mouse', at = { x: e.clientX, y: e.clientY }, target = e.target as Element
       if (!mouse) on.touched()
       if (this.finger || e.button || target.closest('button')) return
-      const does = target.closest('#meter') ? 'meter' : on.grab(at) ? 'carry' : mouse ? 'draw' : 'turn'
+      // On an iPhone or iPad, the switch from Haptics is on top of the meter, so the target isn't enough.
+      const does = document.elementsFromPoint(at.x, at.y).includes(meter) ? 'meter' : on.grab(at) ? 'carry' : mouse ? 'draw' : 'turn'
       // The meter starts from wherever it's pressed, near the top.
       this.finger = { id: e.pointerId, at, from: does === 'meter' ? { x: 0, y: Math.min(down(e), 0.12) - down(e) } : at, t: e.timeStamp, does }
       if (does === 'draw') on.point(at)
