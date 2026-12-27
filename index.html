@@ -107,10 +107,73 @@
   </head>
   <body>
     <div id="app" data-state="title">
+      <canvas id="scene" role="img" aria-label="A pool table from above, with a cue, and a black that has googly eyes"></canvas>
+
+      <svg class="sprite" aria-hidden="true">
+        <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8.500 6v12M15.500 6v12" fill="none" stroke="currentColor" stroke-width="3.600" stroke-linecap="round"/></symbol>
+        <symbol id="i-on" viewBox="0 0 24 24"><path d="M4 9.500v5h3.500l4.500 3.800V5.700L7.500 9.500z" fill="currentColor" stroke="currentColor" stroke-width="1.500" stroke-linejoin="round"/><path d="M15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a7.800 7.800 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+        <symbol id="i-off" viewBox="0 0 24 24"><path d="M4 9.500v5h3.500l4.500 3.800V5.700L7.500 9.500z" fill="currentColor" stroke="currentColor" stroke-width="1.500" stroke-linejoin="round"/><path d="M15.500 9.500l5 5M20.500 9.500l-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+        <symbol id="i-hint" viewBox="0 0 24 24"><path d="M9 17.500h6M10 21h4M8.500 14.500a6 6 0 1 1 7 0c-.7.6-1 1.200-1 2h-5c0-.8-.3-1.400-1-2z" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      </svg>
+
       <main id="title">
         <h1><img class="logo" src="%BASE_URL%assets/ui/logo.webp" width="1200" height="720" alt="Pot Luck: Cue the excuses." /></h1>
-        <p>Not open yet. Somebody’s still looking for the chalk.</p>
+        <div class="choose mat">
+          <fieldset class="levels" id="kinds"><legend>Rules</legend></fieldset>
+          <fieldset class="cloths" id="cloths"><legend>Cloth</legend></fieldset>
+          <p id="cloth-line" class="line" role="status"></p>
+          <fieldset class="levels small-print" id="who"><legend>Who’s playing</legend></fieldset>
+          <p id="who-line" class="line" role="status"></p>
+          <div class="last">
+            <label class="crazy"><input id="crazy" type="checkbox" role="switch" /><i aria-hidden="true"></i><span>Crazy mode</span></label>
+            <button id="go" class="big" type="button">Rack them up</button>
+          </div>
+          <button id="multiplayer" class="small" type="button">Multiplayer</button>
+        </div>
       </main>
+
+      <div id="hud">
+        <div id="rail" aria-hidden="true"></div>
+        <button id="pause" class="round" type="button" aria-label="Pause"><svg aria-hidden="true"><use href="#i-pause"/></svg></button>
+        <div id="meter" aria-hidden="true"><i class="fill"></i><i id="mark" hidden></i><i class="handle"></i></div>
+        <button id="hint" class="round" type="button" aria-label="Hint"><svg aria-hidden="true"><use href="#i-hint"/></svg></button>
+        <p id="remark" class="mat" aria-hidden="true"></p>
+        <p id="help"></p>
+      </div>
+      <p id="status" class="unseen" role="status"></p>
+
+      <section id="results" class="screen" aria-labelledby="end">
+        <div class="card mat">
+          <h2 id="end"></h2>
+          <p id="verdict"></p>
+          <div class="row"><button id="again" class="big" type="button"><span></span></button><button id="home" class="small" type="button"><span>Change things</span></button></div>
+        </div>
+      </section>
+
+      <section id="paused" class="screen" aria-labelledby="paused-title">
+        <div class="card mat">
+          <h2 id="paused-title">Chalk break.</h2>
+          <dl class="for-touch"><div><dt>Aim</dt><dd>Drag anywhere. Further from the white is finer.</dd></div><div><dt>Shoot</dt><dd>Pull down the meter, and let go.</dd></div></dl>
+          <dl class="for-keys">
+            <div><dt>Mouse</dt><dd>Point to aim. Hold, pull back and let go.</dd></div>
+            <div><dt>Keys</dt><dd><kbd>←</kbd><kbd>→</kbd> aim, finely with <kbd>Shift</kbd>. Hold <kbd>Space</kbd> for power. <kbd>H</kbd> hint, <kbd>P</kbd> pause, <kbd>M</kbd> mute.</dd></div>
+          </dl>
+          <p id="rules"></p>
+          <button id="resume" class="big" type="button">Carry on</button>
+          <div class="row"><button id="leave" class="small" type="button">Leave the frame</button></div>
+        </div>
+      </section>
+
+      <section id="meeting" class="screen" aria-labelledby="meeting-title">
+        <div class="card mat">
+          <h2 id="meeting-title"></h2>
+          <canvas id="code" role="img" aria-label="QR code that opens this frame on another device"></canvas>
+          <p id="meeting-line" role="status"></p>
+          <button id="meeting-leave" class="small" type="button"><span></span></button>
+        </div>
+      </section>
+
+      <nav class="top" aria-label="Game"><button id="mute" class="round" type="button" aria-pressed="false" aria-label="Mute"><svg class="on" aria-hidden="true"><use href="#i-on"/></svg><svg class="off" aria-hidden="true"><use href="#i-off"/></svg></button></nav>
       <div id="splash" role="status"><img src="%BASE_URL%assets/ui/logo.webp" width="1200" height="720" alt="Pot Luck: Cue the excuses." /><progress max="1" value="0" aria-label="Loading"></progress></div>
     </div>
     <script type="module" src="/src/main.ts"></script>
