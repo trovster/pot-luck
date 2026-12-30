@@ -6,7 +6,7 @@
 
 [![Play Pot Luck](play-the-game.svg)](https://pot-luck.games.trovster.com)
 <br>
-[Find out more](https://games.trovster.com/pot-luck/)
+[Find out more](https://games.trovster.com/dog-and-duffer/pot-luck/)
 
 Pub pool from above. Line up the cue, pull it back, and have an excuse ready. One of the games at the Dog & Duffer, a local English pub: nobody’s any good.
 
